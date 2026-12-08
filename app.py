@@ -27,7 +27,7 @@ CHECKPOINTS = {
     "Fine-tuned model": "deepfake_detector_finetuned.pth",
     "Phase 1 model": "best_model_phase1.pth",
 }
-MAX_IMAGE_BYTES = 15 * 1024 * 1024
+MAX_IMAGE_BYTES = 15 * 800 * 800
 MAX_IMAGE_PIXELS = 25_000_000
 URL_TIMEOUT = (5, 15)
 MAX_REDIRECTS = 4
@@ -74,7 +74,7 @@ def load_model(checkpoint_name: str) -> DeepfakeDetector:
 
 preprocess = transforms.Compose(
     [
-        transforms.Resize((1024, 1024)),
+        transforms.Resize((800, 800)),
         transforms.ToTensor(),
         transforms.Normalize(
             mean=[0.485, 0.456, 0.406],
