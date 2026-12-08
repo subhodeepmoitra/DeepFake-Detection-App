@@ -171,20 +171,23 @@ st.markdown(
     """
     <style>
     @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-    :root { --ink: #15211d; --muted: #66756f; --green: #b9f36b; --line: #e5ebe7; }
-    .stApp { background: #f6f8f5; color: var(--ink); font-family: 'DM Sans', sans-serif; }
-    .block-container { max-width: 1120px; padding: 2rem 1.35rem 4rem; }
+    :root { color-scheme: light; --ink: #17251f; --muted: #68776f; --green: #d9f4b5; --line: #e2eae4; }
+    html, body, [data-testid="stAppViewContainer"], .stApp { background: #f4f8f4 !important; color: var(--ink); font-family: 'DM Sans', sans-serif; }
+    .block-container { max-width: 1180px; padding: clamp(1rem, 3vw, 2.4rem) clamp(.8rem, 3vw, 1.5rem) 4rem; }
     h1, h2, h3 { font-family: 'Space Grotesk', sans-serif !important; color: var(--ink); }
-    .hero { background: #15211d; color: #f8fbf5; padding: clamp(1.5rem, 5vw, 3.3rem); border-radius: 26px; margin: .4rem 0 1.5rem; position: relative; overflow: hidden; }
-    .hero:after { content: ''; position: absolute; width: 240px; height: 240px; right: -55px; top: -90px; border-radius: 50%; background: #b9f36b; opacity: .12; }
-    .eyebrow { color: #b9f36b; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .72rem; }
-    .hero h1 { color: #f8fbf5 !important; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.04; margin: .55rem 0 .7rem; }
-    .hero p { color: #c5d0ca; font-size: 1rem; max-width: 620px; margin: 0; }
+    .hero { background: linear-gradient(135deg, #fff 0%, #edf7e9 100%); color: var(--ink); border: 1px solid #e0eadf; box-shadow: 0 12px 36px #203c2610; padding: clamp(1.5rem, 5vw, 3.3rem); border-radius: 26px; margin: .4rem 0 1.5rem; position: relative; overflow: hidden; }
+    .hero:after { content: ''; position: absolute; width: 240px; height: 240px; right: -55px; top: -90px; border-radius: 50%; background: #d5efb8; opacity: .5; }
+    .eyebrow { color: #477647; text-transform: uppercase; letter-spacing: .14em; font-weight: 700; font-size: .72rem; }
+    .hero h1 { color: var(--ink) !important; font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.04; margin: .55rem 0 .7rem; }
+    .hero p { color: #56675d; font-size: 1rem; max-width: 620px; margin: 0; }
     .section-card { background: white; border: 1px solid var(--line); border-radius: 20px; padding: 1.2rem; height: 100%; }
     .small-note { color: var(--muted); font-size: .88rem; }
     .stButton > button { border-radius: 12px; min-height: 3rem; font-weight: 700; }
     [data-testid="stFileUploader"] { border-radius: 14px; }
     [data-testid="stMetric"] { background: white; border: 1px solid var(--line); padding: 1rem; border-radius: 16px; }
+    [data-testid="stTextArea"] textarea, [data-testid="stTextInput"] input { background: #fff !important; color: #17251f !important; caret-color: #477647; border: 1px solid #cfdcd1 !important; border-radius: 12px !important; }
+    [data-testid="stTextArea"] textarea::placeholder { color: #87958c !important; opacity: 1; }
+    [data-testid="stTextArea"] textarea:focus, [data-testid="stTextInput"] input:focus { border-color: #73a66b !important; box-shadow: 0 0 0 3px #73a66b24 !important; }
     @media (max-width: 640px) { .block-container { padding: 1rem .8rem 2rem; } .hero { border-radius: 19px; } }
     </style>
     <div class="hero">
@@ -251,10 +254,15 @@ if st.button("Analyze images", type="primary", use_container_width=True, disable
                     label, confidence, fake_probability = predict(image, model)
                     st.image(image, use_container_width=True)
                     if fake_probability >= 0.5:
-                        st.warning(f"**{label}** · model score {confidence:.0%}")
+                        st.warning(f"**{label}** · {confidence:.0%} model confidence")
                     else:
-                        st.success(f"**{label}** · model score {confidence:.0%}")
-                    st.progress(fake_probability, text=f"AI / manipulated score: {fake_probability:.0%}")
+                        st.success(f"**{label}** · {confidence:.0%} model confidence")
+                    ai_col, real_col = st.columns(2, gap="small")
+                    with ai_col:
+                        st.metric("AI / manipulated", f"{fake_probability:.1%}")
+                    with real_col:
+                        st.metric("Likely real", f"{1 - fake_probability:.1%}")
+                    st.progress(fake_probability, text="AI / manipulated score")
                     st.caption(name if len(name) <= 100 else f"…{name[-97:]}")
                 except (ValueError, OSError) as exc:
                     st.error(f"Could not analyze this image: {exc}")
